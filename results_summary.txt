@@ -1,0 +1,167 @@
+============================================================
+SUBSET SUM PROBLEM - HEURISTIC METHODS PROJECT RESULTS
+============================================================
+
+--- BACKTRACKING RESULTS ---
+IA8:
+  Best sum: 0
+  Time: 0.000073 seconds
+IA10:
+  Best sum: 0
+  Time: 0.000148 seconds
+
+TB-10/TB-8 = 2.0216
+Expected (linear): 1.25
+Actual ratio is much higher due to exponential complexity O(2^n)
+
+--- NEIGHBORHOOD SEARCH RESULTS ---
+IA8:
+  Best sum: 6
+  Iterations: 3
+  Time: 0.000017 seconds
+IA10:
+  Best sum: 2
+  Iterations: 5
+  Time: 0.000021 seconds
+IA50:
+  Best sum: 0
+  Iterations: 2
+  Time: 0.000111 seconds
+IA100:
+  Best sum: 1
+  Iterations: 2
+  Time: 0.000427 seconds
+
+--- SIMULATED ANNEALING RESULTS ---
+
+IA8:
+  Param Set 0 (T0=1500, TL=500, CR=0.9):
+    Best sum: 0
+    Time: 0.057836 seconds
+    Iterations: 100000
+  Param Set 1 (T0=15000, TL=1500, CR=0.99):
+    Best sum: 0
+    Time: 0.053250 seconds
+    Iterations: 100000
+  Param Set 2 (T0=5000, TL=1000, CR=0.95):
+    Best sum: 0
+    Time: 0.053842 seconds
+    Iterations: 100000
+
+IA10:
+  Param Set 0 (T0=1500, TL=500, CR=0.9):
+    Best sum: 0
+    Time: 0.053446 seconds
+    Iterations: 100000
+  Param Set 1 (T0=15000, TL=1500, CR=0.99):
+    Best sum: 0
+    Time: 0.055331 seconds
+    Iterations: 100000
+  Param Set 2 (T0=5000, TL=1000, CR=0.95):
+    Best sum: 0
+    Time: 0.056161 seconds
+    Iterations: 100000
+
+IA50:
+  Param Set 0 (T0=1500, TL=500, CR=0.9):
+    Best sum: 0
+    Time: 0.115214 seconds
+    Iterations: 100000
+  Param Set 1 (T0=15000, TL=1500, CR=0.99):
+    Best sum: 0
+    Time: 0.128148 seconds
+    Iterations: 100000
+  Param Set 2 (T0=5000, TL=1000, CR=0.95):
+    Best sum: 0
+    Time: 0.128264 seconds
+    Iterations: 100000
+
+IA100:
+  Param Set 0 (T0=1500, TL=500, CR=0.9):
+    Best sum: 0
+    Time: 0.212057 seconds
+    Iterations: 100000
+  Param Set 1 (T0=15000, TL=1500, CR=0.99):
+    Best sum: 0
+    Time: 0.222859 seconds
+    Iterations: 100000
+  Param Set 2 (T0=5000, TL=1000, CR=0.95):
+    Best sum: 0
+    Time: 0.222665 seconds
+    Iterations: 100000
+
+--- TABU SEARCH RESULTS ---
+
+IA8:
+  Tenure 0:
+    Best sum (10 runs): 1
+    Avg time: 0.044784 seconds
+  Tenure 1:
+    Best sum (10 runs): 0
+    Avg time: 0.048846 seconds
+  Tenure 2:
+    Best sum (10 runs): 0
+    Avg time: 0.046928 seconds
+
+IA10:
+  Tenure 0:
+    Best sum (10 runs): 0
+    Avg time: 0.063559 seconds
+  Tenure 1:
+    Best sum (10 runs): 0
+    Avg time: 0.065690 seconds
+  Tenure 2:
+    Best sum (10 runs): 0
+    Avg time: 0.065090 seconds
+
+IA50:
+  Tenure 0:
+    Best sum (10 runs): 0
+    Avg time: 0.689258 seconds
+  Tenure 1:
+    Best sum (10 runs): 0
+    Avg time: 0.706135 seconds
+  Tenure 2:
+    Best sum (10 runs): 0
+    Avg time: 0.722147 seconds
+
+IA100:
+  Tenure 0:
+    Best sum (10 runs): 0
+    Avg time: 1.916875 seconds
+  Tenure 1:
+    Best sum (10 runs): 0
+    Avg time: 1.947948 seconds
+  Tenure 2:
+    Best sum (10 runs): 0
+    Avg time: 2.002838 seconds
+
+--- COMPARISONS ---
+
+IA8:
+  Backtracking sum: 0
+  NS sum: 6, Diff: 6
+
+IA10:
+  Backtracking sum: 0
+  NS sum: 2, Diff: 2
+
+IA8 algorithm sums:
+  NS: 6
+  SA (Set 0): 0
+  TS (Tenure 0): 1
+
+IA10 algorithm sums:
+  NS: 2
+  SA (Set 0): 0
+  TS (Tenure 0): 0
+
+IA50 algorithm sums:
+  NS: 0
+  SA (Set 0): 0
+  TS (Tenure 0): 0
+
+IA100 algorithm sums:
+  NS: 1
+  SA (Set 0): 0
+  TS (Tenure 0): 0

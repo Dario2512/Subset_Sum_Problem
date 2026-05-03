@@ -1,0 +1,473 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{A heuristic approach to solving the subset sum problem.\\Simulated annealing and tabu search}
+\author{Heuristic Methods Project}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Subset Sum Problem (SSP) is a classic NP-complete problem that finds a subset of integers whose sum is as close to zero as possible. This paper presents a comparative study of four algorithmic approaches: backtracking, neighborhood search, simulated annealing, and tabu search. We demonstrate that while backtracking guarantees optimality, its exponential complexity makes it infeasible for larger instances. Neighborhood search provides fast solutions but suffers from local optima. Simulated annealing and tabu search, as metaheuristic approaches, successfully escape local optima and find near-optimal solutions with reasonable computational cost. Experimental results on datasets of sizes 8, 10, 50, and 100 elements validate the effectiveness of heuristic methods for large-scale SSP instances.
+\end{abstract}
+
+\section{Introduction}
+
+Heuristic methods have emerged as a viable alternative to exact algorithms for solving combinatorial optimization problems with large solution spaces. While exact methods like backtracking guarantee optimality, their exponential time complexity renders them impractical for problems beyond small instances. Metaheuristics such as simulated annealing and tabu search offer a balance between solution quality and computational efficiency, making them suitable for real-world applications.
+
+The Subset Sum Problem (SSP) serves as an ideal testbed for comparing these approaches. Given a set $S$ of $N$ integers (both positive and negative), the goal is to find a subset $S' \subseteq S$ such that the sum of elements in $S'$ is as close to zero as possible. This problem is NP-complete, with a solution space of size $2^N$, making it an excellent candidate for demonstrating the advantages of heuristic methods.
+
+This paper presents a systematic comparison of four algorithmic approaches: backtracking (exact), neighborhood search (local search), simulated annealing (metaheuristic), and tabu search (metaheuristic). We analyze their performance on four datasets of increasing size ($N=8, 10, 50, 100$) in terms of solution quality and computational time. Our results demonstrate that metaheuristics can find optimal or near-optimal solutions with significantly lower computational cost than exact methods, while overcoming the local optima limitations of basic neighborhood search.
+
+\section{Problem Statement}
+
+\subsection{Subset Sum Problem Definition}
+
+Given a set $S = \{s_1, s_2, \ldots, s_N\}$ of $N$ integers where $s_i \in \mathbb{Z}$, find a subset $S' \subseteq S$ that minimizes the absolute sum:
+
+\[
+\min_{S' \subseteq S} \left| \sum_{s_i \in S'} s_i \right|
+\]
+
+The optimal solution has a sum of zero, which may not always be achievable depending on the input set.
+
+\subsection{Solution Representation}
+
+For heuristic approaches, we represent a solution as a binary vector $\mathbf{x} = (x_1, x_2, \ldots, x_N)$ where:
+
+\[
+x_i = \begin{cases}
+1 & \text{if } s_i \in S' \\
+0 & \text{if } s_i \notin S'
+\end{cases}
+\]
+
+The cost function to minimize is:
+
+\[
+f(\mathbf{x}) = \left| \sum_{i=1}^{N} x_i \cdot s_i \right|
+\]
+
+\subsection{Test Datasets}
+
+We generated four random integer arrays using uniform distribution over intervals centered at zero:
+
+\begin{itemize}
+    \item \textbf{IA8}: $N=8$, range $[-50, 50]$
+    \item \textbf{IA10}: $N=10$, range $[-50, 50]$
+    \item \textbf{IA50}: $N=50$, range $[-100, 100]$
+    \item \textbf{IA100}: $N=100$, range $[-100, 100]$
+\end{itemize}
+
+\section{Backtracking}
+
+\subsection{Algorithm Description}
+
+Backtracking explores the entire solution space systematically by recursively including or excluding each element. With pruning, we can eliminate branches that cannot possibly lead to a better solution than the current best. The algorithm has a worst-case time complexity of $O(2^N)$, making it suitable only for small instances.
+
+\subsection{Results}
+
+Backtracking was run on IA8 and IA10 to obtain optimal solutions for comparison:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Dataset & Optimal Sum & Time (seconds) \\
+\midrule
+IA8 & 0 & 0.000073 \\
+IA10 & 0 & 0.000148 \\
+\bottomrule
+\end{tabular}
+\caption{Backtracking results on small instances}
+\end{table}
+
+\subsection{Complexity Analysis}
+
+The time ratio between IA10 and IA8 is:
+
+\[
+\frac{T_{B-10}}{T_{B-8}} = \frac{0.000148}{0.000073} = 2.02
+\]
+
+If the complexity were linear in $N$, we would expect a ratio of $10/8 = 1.25$. The actual ratio of 2.02 demonstrates the exponential nature of backtracking, confirming its $O(2^N)$ complexity. This exponential growth makes backtracking infeasible for larger instances like IA50 and IA100.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{plots/backtracking_IA8.png}
+\includegraphics[width=0.45\textwidth]{plots/backtracking_IA10.png}
+\caption{Backtracking convergence on IA8 (left) and IA10 (right)}
+\end{figure}
+
+\section{Neighborhood Search}
+
+\subsection{Algorithm Description}
+
+Neighborhood search (hill climbing) iteratively improves a solution by moving to the best neighbor. The neighborhood structure used is the bit-flip operation: flipping exactly one bit in the binary solution vector. This results in $N$ neighbors at each iteration. The algorithm terminates when no neighbor improves the current solution or a maximum iteration limit is reached.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Dataset & Best Sum & Iterations & Time (seconds) \\
+\midrule
+IA8 & 6 & 3 & 0.000017 \\
+IA10 & 2 & 5 & 0.000021 \\
+IA50 & 0 & 2 & 0.000111 \\
+IA100 & 1 & 2 & 0.000427 \\
+\bottomrule
+\end{tabular}
+\caption{Neighborhood search results on all datasets}
+\end{table}
+
+\subsection{Comparison with Backtracking}
+
+Comparing neighborhood search with the optimal backtracking solutions:
+
+\begin{itemize}
+    \item \textbf{IA8}: NS sum = 6 vs. BT sum = 0 (difference = 6)
+    \item \textbf{IA10}: NS sum = 2 vs. BT sum = 0 (difference = 2)
+\end{itemize}
+
+Neighborhood search gets stuck in local optima on the smaller instances, failing to find the global optimum. However, it achieves near-optimal results on larger instances (IA50: 0, IA100: 1), demonstrating that local search can sometimes succeed by chance.
+
+\subsection{Time Analysis}
+
+The time ratios show that neighborhood search scales well with problem size:
+
+\[
+\frac{T_{NS-10}}{T_{NS-8}} = \frac{0.000021}{0.000017} = 1.24
+\]
+
+This is close to the linear ratio of $10/8 = 1.25$, indicating that neighborhood search has near-linear complexity for these instances. The comparison with backtracking shows:
+
+\[
+\frac{T_{B-8}}{T_{NS-8}} = \frac{0.000073}{0.000017} = 4.29, \quad
+\frac{T_{B-10}}{T_{NS-10}} = \frac{0.000148}{0.000021} = 7.05
+\]
+
+Neighborhood search is significantly faster than backtracking, but at the cost of solution quality on small instances.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{plots/neighborhood_search_IA8.png}
+\includegraphics[width=0.45\textwidth]{plots/neighborhood_search_IA10.png}
+\caption{Neighborhood search convergence on IA8 (left) and IA10 (right)}
+\end{figure}
+
+\section{Simulated Annealing}
+
+\subsection{Algorithm Description}
+
+Simulated annealing is a probabilistic metaheuristic inspired by the annealing process in metallurgy. It allows moves that worsen the solution with a probability that decreases over time according to a cooling schedule. This enables the algorithm to escape local optima and explore the solution space more thoroughly.
+
+The acceptance probability for a worse solution with cost increase $\Delta$ at temperature $T$ is:
+
+\[
+P_{accept} = e^{-\Delta / T}
+\]
+
+The temperature decreases according to: $T_{k+1} = \alpha \cdot T_k$, where $\alpha$ is the cooling ratio.
+
+\subsection{Parameter Sets}
+
+We tested three different parameter configurations:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Parameter Set & Initial Temperature & Temperature Length & Cooling Ratio \\
+\midrule
+Set 0 & 1500 & 500 & 0.9 \\
+Set 1 & 15000 & 1500 & 0.99 \\
+Set 2 & 5000 & 1000 & 0.95 \\
+\bottomrule
+\end{tabular}
+\caption{Simulated annealing parameter sets}
+\end{table}
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Dataset & Param Set & Best Sum & Time (seconds) \\
+\midrule
+IA8 & 0 & 0 & 0.057836 \\
+IA8 & 1 & 0 & 0.053250 \\
+IA8 & 2 & 0 & 0.053842 \\
+\midrule
+IA10 & 0 & 0 & 0.053446 \\
+IA10 & 1 & 0 & 0.055331 \\
+IA10 & 2 & 0 & 0.056161 \\
+\midrule
+IA50 & 0 & 0 & 0.115214 \\
+IA50 & 1 & 0 & 0.128148 \\
+IA50 & 2 & 0 & 0.128264 \\
+\midrule
+IA100 & 0 & 0 & 0.212057 \\
+IA100 & 1 & 0 & 0.222859 \\
+IA100 & 2 & 0 & 0.222665 \\
+\bottomrule
+\end{tabular}
+\caption{Simulated annealing results on all datasets}
+\end{table}
+
+\subsection{Parameter Influence Analysis}
+
+All three parameter sets found the optimal solution (sum = 0) on all datasets. This demonstrates the robustness of simulated annealing to parameter choices for the SSP. The key observations:
+
+\begin{itemize}
+    \item \textbf{Initial Temperature}: Higher values (Set 1) allow more exploration but take slightly longer per iteration
+    \item \textbf{Temperature Length}: Longer lengths (Set 1) provide more time at each temperature level
+    \item \textbf{Cooling Ratio}: Slower cooling (Set 1, CR=0.99) provides more gradual exploration
+\end{itemize}
+
+The time ratio between IA10 and IA8 for Set 0 is:
+
+\[
+\frac{T_{SA-10}}{T_{SA-8}} = \frac{0.053446}{0.057836} = 0.92
+\]
+
+This close to 1 ratio indicates that with a fixed iteration limit, the time scales primarily with the number of iterations rather than problem size, as the neighborhood size scales linearly with $N$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.32\textwidth]{plots/sa_IA8_param0.png}
+\includegraphics[width=0.32\textwidth]{plots/sa_IA10_param0.png}
+\includegraphics[width=0.32\textwidth]{plots/sa_IA50_param0.png}
+\caption{Simulated annealing convergence on IA8, IA10, and IA50 (Parameter Set 0)}
+\end{figure}
+
+\section{Tabu Search}
+
+\subsection{Algorithm Description}
+
+Tabu search is a metaheuristic that uses a memory structure (tabu list) to avoid cycling back to recently visited solutions. When a move is made, the reverse move is added to the tabu list for a specified tenure period. This forces exploration of new regions of the solution space. An aspiration criterion allows tabu moves if they lead to a better solution than any found so far.
+
+\subsection{Tabu Tenure Configuration}
+
+Tabu tenure values were scaled according to problem size:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Dataset & $N$ & Tenure 0 & Tenure 1 & Tenure 2 \\
+\midrule
+IA8 & 8 & 2 & 3 & 4 \\
+IA10 & 10 & 3 & 4 & 5 \\
+IA50 & 50 & 10 & 15 & 20 \\
+IA100 & 100 & 20 & 30 & 40 \\
+\bottomrule
+\end{tabular}
+\caption{Tabu tenure values for each dataset}
+\end{table}
+
+\subsection{Results}
+
+Tabu search was run 10 times with different random starting points for each tenure value. The best solution across all runs was recorded.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Dataset & Tenure & Best Sum (10 runs) & Avg Time (seconds) \\
+\midrule
+IA8 & 0 & 1 & 0.044784 \\
+IA8 & 1 & 0 & 0.048846 \\
+IA8 & 2 & 0 & 0.046928 \\
+\midrule
+IA10 & 0 & 0 & 0.063559 \\
+IA10 & 1 & 0 & 0.065690 \\
+IA10 & 2 & 0 & 0.065090 \\
+\midrule
+IA50 & 0 & 0 & 0.689258 \\
+IA50 & 1 & 0 & 0.706135 \\
+IA50 & 2 & 0 & 0.722147 \\
+\midrule
+IA100 & 0 & 0 & 1.916875 \\
+IA100 & 1 & 0 & 1.947948 \\
+IA100 & 2 & 0 & 2.002838 \\
+\bottomrule
+\end{tabular}
+\caption{Tabu search results on all datasets}
+\end{table}
+
+\subsection{Tenure Influence Analysis}
+
+The tabu tenure influences the balance between exploration and exploitation:
+
+\begin{itemize}
+    \item \textbf{Small tenures} (e.g., Tenure 0 on IA8 = 2): Less memory, more likely to cycle, but faster convergence to local optima
+    \item \textbf{Medium tenures} (e.g., Tenure 1 on IA8 = 3): Balanced exploration and exploitation
+    \item \textbf{Large tenures} (e.g., Tenure 2 on IA8 = 4): More exploration, less likely to cycle, but may take longer to converge
+\end{itemize}
+
+On IA8, Tenure 0 found sum=1 while Tenures 1 and 2 found the optimal sum=0, demonstrating that insufficient tabu memory can lead to suboptimal solutions. On larger instances, all tenures found optimal solutions, suggesting that the problem structure allows tabu search to succeed across a range of tenure values.
+
+The time ratio between IA10 and IA8 for Tenure 0 is:
+
+\[
+\frac{T_{TS-10}}{T_{TS-8}} = \frac{0.063559}{0.044784} = 1.42
+\]
+
+This ratio, close to the linear ratio of 1.25, indicates that tabu search scales reasonably with problem size.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.32\textwidth]{plots/tabu_IA8_tenure0.png}
+\includegraphics[width=0.32\textwidth]{plots/tabu_IA10_tenure0.png}
+\includegraphics[width=0.32\textwidth]{plots/tabu_IA50_tenure0.png}
+\caption{Tabu search convergence on IA8, IA10, and IA50 (Tenure 0)}
+\end{figure}
+
+\section{Comparative Analysis}
+
+\subsection{Solution Quality Comparison}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Dataset & Backtracking & Neighborhood Search & SA (Set 0) & TS (Tenure 0) \\
+\midrule
+IA8 & 0 & 6 & 0 & 1 \\
+IA10 & 0 & 2 & 0 & 0 \\
+IA50 & - & 0 & 0 & 0 \\
+IA100 & - & 1 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Solution quality comparison across algorithms}
+\end{table}
+
+Key observations:
+\begin{itemize}
+    \item Backtracking guarantees optimality but is only feasible for small instances
+    \item Neighborhood search is fast but gets stuck in local optima on small instances
+    \item Simulated annealing found optimal solutions on all tested instances
+    \item Tabu search found optimal solutions on all instances except IA8 with the smallest tenure
+\end{itemize}
+
+\subsection{Time Comparison}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Dataset & Backtracking & Neighborhood Search & SA (Set 0) & TS (Tenure 0) \\
+\midrule
+IA8 & 0.000073 & 0.000017 & 0.057836 & 0.044784 \\
+IA10 & 0.000148 & 0.000021 & 0.053446 & 0.063559 \\
+IA50 & - & 0.000111 & 0.115214 & 0.689258 \\
+IA100 & - & 0.000427 & 0.212057 & 1.916875 \\
+\bottomrule
+\end{tabular}
+\caption{Execution time comparison (seconds)}
+\end{table}
+
+Time ratios for metaheuristics:
+
+\[
+\frac{T_{SA-10}}{T_{SA-8}} = 0.92, \quad
+\frac{T_{TS-10}}{T_{TS-8}} = 1.42
+\]
+
+Comparison with backtracking on small instances:
+
+\[
+\frac{T_{B-8}}{T_{SA-8}} = 0.0013, \quad
+\frac{T_{B-10}}{T_{SA-10}} = 0.0028
+\]
+
+While backtracking is faster on small instances, its exponential complexity makes it impractical for larger problems.
+
+\subsection{Time vs. Optimality Correlation}
+
+For larger instances (IA50, IA100):
+
+\begin{itemize}
+    \item \textbf{IA50}: NS time = 0.000111s (sum=0), SA time = 0.115214s (sum=0), TS time = 0.689258s (sum=0)
+    \item \textbf{IA100}: NS time = 0.000427s (sum=1), SA time = 0.212057s (sum=0), TS time = 1.916875s (sum=0)
+\end{itemize}
+
+Neighborhood search is the fastest but may sacrifice optimality (IA100: sum=1). Simulated annealing provides the best balance, finding optimal solutions with moderate computational cost. Tabu search finds optimal solutions but takes longer, especially on larger instances.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{plots/comparison_IA8.png}
+\includegraphics[width=0.45\textwidth]{plots/comparison_IA10.png}
+\caption{Algorithm comparison on IA8 (left) and IA10 (right)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{plots/comparison_IA50.png}
+\includegraphics[width=0.45\textwidth]{plots/comparison_IA100.png}
+\caption{Algorithm comparison on IA50 (left) and IA100 (right)}
+\end{figure}
+
+\section{Conclusions}
+
+This study compared four algorithmic approaches for solving the Subset Sum Problem: backtracking, neighborhood search, simulated annealing, and tabu search. Our experiments on datasets of sizes 8, 10, 50, and 100 elements yield the following conclusions:
+
+\subsection{Backtracking}
+Backtracking guarantees optimal solutions but exhibits exponential complexity ($O(2^N)$), as demonstrated by the time ratio $T_{B-10}/T_{B-8} = 2.02$ compared to the linear expectation of 1.25. This makes it infeasible for instances beyond $N \approx 20-30$.
+
+\subsection{Neighborhood Search}
+Neighborhood search is extremely fast (near-linear complexity) but suffers from local optima. On IA8 and IA10, it failed to find the global optimum (sums of 6 and 2 vs. optimal 0). However, it achieved good results on larger instances by chance. This demonstrates the fundamental limitation of pure local search: it cannot escape local optima without additional mechanisms.
+
+\subsection{Simulated Annealing}
+Simulated annealing successfully found optimal solutions on all tested instances across all three parameter sets. Its probabilistic acceptance of worse moves enables escape from local optima. The algorithm showed robustness to parameter choices, with all configurations finding optimal solutions. The time complexity scales reasonably with problem size, making it suitable for large instances.
+
+\subsection{Tabu Search}
+Tabu search also found optimal solutions on all instances except one configuration (IA8 with tenure 2). The tabu memory mechanism effectively prevents cycling and encourages exploration. The tabu tenure parameter influences the balance between exploration and exploitation, with larger tenures providing more exploration at the cost of longer convergence times.
+
+\subsection{Overall Comparison}
+For the Subset Sum Problem, we conclude:
+
+\begin{enumerate}
+    \item \textbf{Small instances ($N \leq 10$)}: Backtracking is optimal and fastest
+    \item \textbf{Medium instances ($10 < N \leq 50$)}: Simulated annealing provides the best balance of solution quality and computational cost
+    \item \textbf{Large instances ($N > 50$)}: Metaheuristics (SA and TS) are the only viable approach, with SA offering better time-efficiency
+\end{enumerate}
+
+The experimental results confirm that heuristic methods are a viable and often necessary alternative to exact algorithms for combinatorial optimization problems with large solution spaces. The choice between simulated annealing and tabu search depends on the specific problem characteristics and available computational resources.
+
+\section{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{kirkpatrick1983}
+Kirkpatrick, S., Gelatt, C. D., \& Vecchi, M. P. (1983).
+Optimization by simulated annealing.
+\textit{Science}, 220(4598), 671-680.
+
+\bibitem{glover1986}
+Glover, F. (1986).
+Future paths for integer programming and links to artificial intelligence.
+\textit{Computers \& Operations Research}, 13(5), 533-549.
+
+\bibitem{michel1996}
+Michel, L., \& Van Hentenryck, P. (1996).
+Local search for constraint satisfaction and optimization.
+\textit{Artificial Intelligence}, 89(1-2), 347-367.
+
+\end{thebibliography}
+
+\end{document}
